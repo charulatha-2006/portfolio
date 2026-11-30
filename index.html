@@ -1117,18 +1117,12 @@ footer span { color: var(--accent); }
 
 <script>
 // ===== EMAILJS CONFIG =====
-// 1. Sign up at https://www.emailjs.com (free)
-// 2. Create a service (Gmail) → get Service ID
-// 3. Create an email template → get Template ID
-// 4. Get your Public Key from Account → API Keys
-// Replace the values below:
-const EMAILJS_SERVICE_ID  = "YOUR_SERVICE_ID";   // e.g. "service_abc123"
-const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";  // e.g. "template_xyz456"
-const EMAILJS_PUBLIC_KEY  = "YOUR_PUBLIC_KEY";   // e.g. "abc123DEF456"
-
 // EmailJS Template variables used (set these in your template):
 // {{from_name}}, {{company}}, {{role}}, {{mode}}, {{from_email}}, {{message}}
 // To: manicharu006@gmail.com
+const EMAILJS_SERVICE_ID  = "service_t0l025o";
+const EMAILJS_TEMPLATE_ID = "template_19o8iuo";
+const EMAILJS_PUBLIC_KEY  = "PIXnzmHClfoN_x0VJ";
 
 emailjs.init(EMAILJS_PUBLIC_KEY);
 
@@ -1177,7 +1171,7 @@ function showToast(msg, type = 'success') {
 }
 
 // ===== SEND EMAIL (EMAILJS) =====
-async function sendEmail(params, btnId) {
+async function sendEmail(params, btnId, idleText) {
   const btn = document.getElementById(btnId);
   btn.disabled = true; btn.textContent = 'Sending...';
   try {
@@ -1185,11 +1179,11 @@ async function sendEmail(params, btnId) {
     showToast('Message sent! I\'ll get back to you soon 🎉', 'success');
     return true;
   } catch(err) {
-    console.error(err);
+    console.error('EmailJS error:', err);
     showToast('Oops! Something went wrong. Try emailing manicharu006@gmail.com directly.', 'error');
     return false;
   } finally {
-    btn.disabled = false; btn.textContent = 'Send Opportunity 🚀';
+    btn.disabled = false; btn.textContent = idleText;
   }
 }
 
@@ -1203,7 +1197,7 @@ async function submitHireForm() {
   const message = document.getElementById('hm_message').value.trim();
   if (!name || !company || !role || !mode || !email) { showToast('Please fill in all required fields.', 'error'); return; }
   const params = { from_name: name, company, role, mode, from_email: email, message: message || 'No description provided.' };
-  const ok = await sendEmail(params, 'hireSubmitBtn');
+  const ok = await sendEmail(params, 'hireSubmitBtn', 'Send Opportunity 🚀');
   if (ok) {
     closeHireModal();
     ['hm_name','hm_company','hm_role','hm_email','hm_message'].forEach(id => document.getElementById(id).value = '');
@@ -1221,17 +1215,10 @@ async function submitContactForm() {
   const message = document.getElementById('cf_message').value.trim();
   if (!name || !company || !role || !mode || !email) { showToast('Please fill in all required fields.', 'error'); return; }
   const params = { from_name: name, company, role, mode, from_email: email, message: message || 'No description provided.' };
-  const btn = document.getElementById('contactSubmitBtn');
-  btn.disabled = true; btn.textContent = 'Sending...';
-  try {
-    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, params);
-    showToast('Message sent! I\'ll get back to you soon 🎉', 'success');
+  const ok = await sendEmail(params, 'contactSubmitBtn', 'Send Message 🚀');
+  if (ok) {
     ['cf_name','cf_company','cf_role','cf_email','cf_message'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('cf_mode').value = '';
-  } catch(err) {
-    showToast('Oops! Something went wrong. Please email directly.', 'error');
-  } finally {
-    btn.disabled = false; btn.textContent = 'Send Message 🚀';
   }
 }
 
